@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Kasir - Kedai Karo New</title>
+    <title>Dashboard Kasir - KEDAI KARO</title>
 
     <style>
         * {
@@ -24,41 +24,45 @@
             min-height: 100vh;
         }
 
-        /* SIDEBAR */
         .sidebar {
-            width: 300px;
-            background: #ffffff;
-            padding: 25px 24px;
+            width: 220px;
+            background: #fff;
+            padding: 20px 16px;
             flex-shrink: 0;
         }
 
         .logo {
             text-align: center;
-            margin-bottom: 55px;
+            margin-bottom: 35px;
         }
 
         .logo img {
-            width: 200px;
-            height: 200px;
+            width: 150px;
+            height: 150px;
             object-fit: contain;
         }
 
         .sidebar-menu {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .menu-item {
             display: flex;
             align-items: center;
-            gap: 15px;
-            padding: 17px 12px;
-            color: #999999;
+            gap: 12px;
+            padding: 12px 10px;
+            color: #999;
             text-decoration: none;
-            font-size: 20px;
-            border-radius: 8px;
+            font-size: 15px;
+            border-radius: 7px;
             transition: 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            cursor: pointer;
+            text-align: left;
         }
 
         .menu-item:hover,
@@ -68,15 +72,15 @@
         }
 
         .menu-icon {
-            width: 70px;
+            width: 30px;
             text-align: center;
-            font-size: 35px;
+            font-size: 23px;
         }
 
         .menu-divider {
             border: none;
-            border-top: 1px solid #42230f;
-            margin: 20px 0;
+            border-top: 1px solid #ddd;
+            margin: 15px 0;
         }
 
         .logout {
@@ -84,37 +88,35 @@
             font-weight: bold;
         }
 
-        /* KONTEN UTAMA */
         .main-content {
             flex: 1;
             min-width: 0;
-            padding: 35px 32px;
+            padding: 25px 24px;
         }
 
-        /* HEADER */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 28px;
+            margin-bottom: 22px;
         }
 
         .header h1 {
-            font-size: 28px;
+            font-size: 24px;
             color: #42230f;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .header p {
             color: #42230f;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .profile {
-            width: 42px;
-            height: 42px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background: #ffffff;
+            background: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -122,27 +124,25 @@
             color: #42230f;
         }
 
-        /* AREA DASHBOARD */
         .dashboard-content {
-            background: #ffffff;
-            border-radius: 12px;
-            min-height: calc(100vh - 135px);
-            padding: 24px;
+            background: #fff;
+            border-radius: 10px;
+            min-height: calc(100vh - 115px);
+            padding: 20px;
         }
 
-        /* KARTU STATISTIK */
         .stats {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
         }
 
         .stat-card {
-            background: #ffffff;
-            padding: 25px 24px;
-            border-radius: 12px;
-            min-height: 160px;
+            background: #fff;
+            padding: 18px;
+            border-radius: 9px;
+            min-height: 115px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.12);
             display: flex;
             flex-direction: column;
@@ -150,19 +150,19 @@
         }
 
         .stat-label {
-            font-size: 14px;
-            color: #999999;
+            font-size: 12px;
+            color: #999;
         }
 
         .stat-value {
-            font-size: 31px;
+            font-size: 25px;
             font-weight: bold;
             color: #42230f;
-            margin: 18px 0;
+            margin: 12px 0;
         }
 
         .stat-change {
-            font-size: 13px;
+            font-size: 11px;
             font-weight: bold;
         }
 
@@ -174,13 +174,12 @@
             color: #42230f;
         }
 
-        /* TRANSAKSI TERBARU */
         .transaction-card {
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 32px 24px;
-            min-height: 300px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            background: #fff;
+            border-radius: 10px;
+            padding: 22px 18px;
+            min-height: 250px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
         }
 
         .transaction-header {
@@ -188,40 +187,41 @@
             justify-content: space-between;
             align-items: center;
             gap: 20px;
-            margin-bottom: 35px;
+            margin-bottom: 20px;
         }
 
         .transaction-header h2 {
-            font-size: 19px;
+            font-size: 16px;
             color: #42230f;
         }
 
         .search-box {
-            width: 180px;
+            width: 170px;
             border: none;
+            border-bottom: 1px solid #eee;
             outline: none;
-            font-size: 13px;
+            font-size: 12px;
             padding: 8px;
             color: #42230f;
         }
 
         .search-box::placeholder {
-            color: #999999;
+            color: #aaa;
         }
 
         .transaction-list {
             display: flex;
             flex-direction: column;
-            gap: 0;
         }
 
         .transaction-row {
             display: grid;
-            grid-template-columns: 1fr 1.4fr 1fr 0.5fr;
+            grid-template-columns: 1fr 1.2fr 1fr 0.7fr;
             align-items: center;
-            gap: 15px;
-            padding: 20px 0;
-            font-size: 14px;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f1f1;
+            font-size: 12px;
         }
 
         .invoice {
@@ -229,8 +229,8 @@
             color: #42230f;
         }
 
-        .customer {
-            color: #999999;
+        .transaction-date {
+            color: #999;
         }
 
         .amount {
@@ -252,40 +252,34 @@
         }
 
         .empty-message {
-            display: none;
             text-align: center;
-            color: #999999;
-            padding: 25px;
-            font-size: 14px;
+            color: #999;
+            padding: 30px 10px;
+            font-size: 13px;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 1000px) {
             .sidebar {
-                width: 240px;
-                padding: 20px 15px;
+                width: 190px;
+                padding: 18px 12px;
             }
 
             .logo img {
-                width: 160px;
-                height: 160px;
-            }
-
-            .menu-item {
-                font-size: 15px;
-            }
-
-            .menu-icon {
-                width: 45px;
-                font-size: 28px;
+                width: 130px;
+                height: 130px;
             }
 
             .stats {
+                grid-template-columns: repeat(2, 1fr);
                 gap: 12px;
             }
 
             .stat-value {
-                font-size: 23px;
+                font-size: 20px;
+            }
+
+            .main-content {
+                padding: 20px 15px;
             }
         }
 
@@ -296,16 +290,16 @@
 
             .sidebar {
                 width: 100%;
-                padding: 15px;
+                padding: 12px;
             }
 
             .logo {
-                margin-bottom: 15px;
+                margin-bottom: 10px;
             }
 
             .logo img {
-                width: 110px;
-                height: 110px;
+                width: 90px;
+                height: 90px;
             }
 
             .sidebar-menu {
@@ -316,29 +310,25 @@
 
             .menu-item {
                 font-size: 13px;
-                padding: 10px 5px;
+                padding: 9px 5px;
                 gap: 5px;
             }
 
             .menu-icon {
-                width: 35px;
-                font-size: 23px;
+                width: 28px;
+                font-size: 20px;
             }
 
             .main-content {
-                padding: 20px 12px;
-            }
-
-            .header {
-                margin-bottom: 20px;
+                padding: 18px 12px;
             }
 
             .header h1 {
-                font-size: 23px;
+                font-size: 21px;
             }
 
             .dashboard-content {
-                padding: 15px;
+                padding: 13px;
             }
 
             .stats {
@@ -347,11 +337,11 @@
             }
 
             .stat-card {
-                min-height: 130px;
+                min-height: 110px;
             }
 
             .transaction-card {
-                padding: 20px 12px;
+                padding: 18px 12px;
             }
 
             .transaction-header {
@@ -362,14 +352,12 @@
 
             .search-box {
                 width: 100%;
-                border-bottom: 1px solid #dddddd;
             }
 
             .transaction-row {
                 grid-template-columns: 1fr 1fr;
                 gap: 10px;
-                border-bottom: 1px solid #eeeeee;
-                font-size: 12px;
+                font-size: 11px;
             }
 
             .status {
@@ -377,6 +365,7 @@
             }
         }
     </style>
+    @include('partials.panel-theme')
 </head>
 
 <body>
@@ -384,120 +373,81 @@
 <div class="dashboard">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="logo">
-            <img
-                src="{{ asset('images/logo kedai karo.png') }}"
-                alt="Logo Kedai Karo"
-            >
-        </div>
-
-        <nav class="sidebar-menu">
-
-            <a href="{{ route('dashboard.kasir') }}"
-               class="menu-item active">
-                <span class="menu-icon">📊</span>
-                Dashboard
-            </a>
-
-            <a href="#" class="menu-item">
-                <span class="menu-icon">💰</span>
-                Transaksi
-            </a>
-
-            <a href="#" class="menu-item">
-                <span class="menu-icon">🍽️</span>
-                Pesanan
-            </a>
-
-            <hr class="menu-divider">
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-
-                <button
-                    type="submit"
-                    class="menu-item logout"
-                    style="background:none; border:none; width:100%; cursor:pointer; text-align:left;"
-                >
-                    <span class="menu-icon">🚪</span>
-                    Log Out
-                </button>
-            </form>
-
-        </nav>
-
-    </aside>
+    @include('partials.kasir-sidebar', ['active' => 'dashboard'])
 
     <!-- KONTEN UTAMA -->
     <main class="main-content">
 
-        <!-- HEADER -->
-        <header class="header">
+        @include('partials.panel-header', [
+            'title' => 'Dashboard Kasir',
+            'subtitle' => 'Selamat datang, ' . (auth('kasir')->user()?->name ?? auth()->user()?->name ?? 'Kasir') . '!',
+            'role' => 'kasir',
+        ])
 
-            <div>
-                <h1>Dashboard Kasir</h1>
-                <p>Selamat datang, {{ auth()->user()->name }}!</p>
-            </div>
-
-            <div class="profile">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
-
-        </header>
-
-        <section class="dashboard-content">
+        <section class="dashboard-content kk-page-surface">
 
             <!-- STATISTIK -->
             <div class="stats">
 
                 <div class="stat-card">
+                    <div class="stat-label">
+                        Saldo Awal Shift
+                    </div>
 
+                    <div class="stat-value">
+                        Rp {{ number_format($saldoAwal ?? 0, 0, ',', '.') }}
+                    </div>
+
+                    <div class="stat-change positive" title="{{ $activeShift?->note ?? '' }}">
+                        Dibuka {{ $activeShift?->opened_at ? $activeShift->opened_at->format('H:i') . ' WIB' : 'hari ini' }}
+                        @if(!empty($activeShift?->note))
+                            • {{ \Illuminate\Support\Str::limit($activeShift->note, 24) }}
+                        @endif
+                    </div>
+                </div>
+
+                <div class="stat-card">
                     <div class="stat-label">
                         Total Penjualan Hari Ini
                     </div>
 
                     <div class="stat-value">
-                        Rp 12.450.000
+                        Rp {{ number_format($totalPenjualanHariIni, 0, ',', '.') }}
                     </div>
 
-                    <div class="stat-change positive">
-                        ↑ &nbsp;+12.5% dari kemarin
+                    <div class="stat-change {{ $persentasePenjualan >= 0 ? 'positive' : 'negative' }}">
+                        {{ $persentasePenjualan >= 0 ? '↑' : '↓' }}
+                        {{ number_format(abs($persentasePenjualan), 1, ',', '.') }}%
+                        dari kemarin
                     </div>
-
                 </div>
 
                 <div class="stat-card">
-
                     <div class="stat-label">
                         Transaksi Hari Ini
                     </div>
 
                     <div class="stat-value">
-                        124
+                        {{ number_format($jumlahTransaksiHariIni, 0, ',', '.') }}
                     </div>
 
                     <div class="stat-change positive">
-                        ↑ &nbsp;+5 transaksi
+                        Transaksi pembayaran berhasil
                     </div>
-
                 </div>
 
                 <div class="stat-card">
-
                     <div class="stat-label">
                         Pesanan Diproses
                     </div>
 
                     <div class="stat-value">
-                        6
+                        {{ number_format($pesananDiproses, 0, ',', '.') }}
                     </div>
 
                     <div class="stat-change negative">
-                        ↓ &nbsp;-2% performa
+                        Pesanan yang sedang dikerjakan
                     </div>
-
                 </div>
 
             </div>
@@ -506,7 +456,6 @@
             <div class="transaction-card">
 
                 <div class="transaction-header">
-
                     <h2>Transaksi Terbaru</h2>
 
                     <input
@@ -515,41 +464,61 @@
                         class="search-box"
                         placeholder="Cari transaksi..."
                     >
-
                 </div>
 
                 <div class="transaction-list" id="transactionList">
 
-                    <div class="transaction-row">
+                    @forelse ($transaksiTerbaru as $transaksi)
 
-                        <div class="invoice">INV-2023-001</div>
-                        <div class="customer">Budi Santoso</div>
-                        <div class="amount">Rp 450.000</div>
-                        <div class="status paid">Lunas</div>
+                        @php
+                            $statusBerhasil = strtolower($transaksi->payment_status ?? '') === 'berhasil';
 
-                    </div>
+                            $nomorPesanan = optional($transaksi->order)->order_number
+                                ?? 'Pesanan #' . $transaksi->order_id;
+                        @endphp
 
-                    <div class="transaction-row">
+                        <div class="transaction-row">
 
-                        <div class="invoice">INV-2023-002</div>
-                        <div class="customer">Rina Wijaya</div>
-                        <div class="amount">Rp 1.200.000</div>
-                        <div class="status paid">Lunas</div>
+                            <div class="invoice">
+                                {{ $nomorPesanan }}
+                                @if(!empty(optional($transaksi->order)->customer_name))
+                                    <div style="font-size:11px;font-weight:normal;color:#7b6659;margin-top:2px;">
+                                        👤 {{ $transaksi->order->customer_name }}
+                                    </div>
+                                @endif
+                            </div>
 
-                    </div>
+                            <div class="transaction-date">
+                                {{ $transaksi->transaction_at
+                                    ? $transaksi->transaction_at->format('d/m/Y H:i')
+                                    : '-' }}
+                            </div>
 
-                    <div class="transaction-row">
+                            <div class="amount">
+                                Rp {{ number_format($transaksi->amount, 0, ',', '.') }}
+                            </div>
 
-                        <div class="invoice">INV-2023-003</div>
-                        <div class="customer">Andi Setiawan</div>
-                        <div class="amount">Rp 890.000</div>
-                        <div class="status unpaid">Belum bayar</div>
+                            <div class="status {{ $statusBerhasil ? 'paid' : 'unpaid' }}">
+                                {{ $statusBerhasil
+                                    ? 'Lunas'
+                                    : (in_array($transaksi->payment_method, ['QRIS', 'Transfer'], true)
+                                        ? 'Menunggu'
+                                        : ($transaksi->payment_status ?? 'Menunggu Pembayaran')) }}
+                            </div>
 
-                    </div>
+                        </div>
+
+                    @empty
+
+                        <div class="empty-message">
+                            Belum ada data transaksi.
+                        </div>
+
+                    @endforelse
 
                 </div>
 
-                <div class="empty-message" id="emptyMessage">
+                <div class="empty-message" id="emptyMessage" style="display: none;">
                     Transaksi tidak ditemukan.
                 </div>
 
@@ -561,7 +530,6 @@
 
 </div>
 
-<!-- PENCARIAN TRANSAKSI -->
 <script>
     const searchInput = document.getElementById('searchTransaction');
     const transactionRows = document.querySelectorAll('.transaction-row');
@@ -569,7 +537,7 @@
 
     searchInput.addEventListener('input', function () {
 
-        const keyword = this.value.toLowerCase();
+        const keyword = this.value.toLowerCase().trim();
         let visibleCount = 0;
 
         transactionRows.forEach(function (row) {
@@ -586,7 +554,9 @@
         });
 
         emptyMessage.style.display =
-            visibleCount === 0 ? 'block' : 'none';
+            visibleCount === 0 && transactionRows.length > 0
+                ? 'block'
+                : 'none';
 
     });
 </script>
