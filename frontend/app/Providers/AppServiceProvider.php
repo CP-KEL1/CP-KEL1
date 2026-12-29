@@ -6,6 +6,7 @@ use App\Models\ActivityNotification;
 use App\Models\CashierSetting;
 use App\Models\RestaurantSetting;
 use App\Services\ActivityNotificationService;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
         \Illuminate\Support\Carbon::setLocale(config('app.locale', 'id'));
+
+        Paginator::defaultView('partials.pagination');
+        Paginator::defaultSimpleView('partials.pagination');
 
         View::composer('owner.*', function ($view) {
             if (!Schema::hasTable('activity_notifications')) {

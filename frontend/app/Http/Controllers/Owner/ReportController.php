@@ -44,10 +44,16 @@ class ReportController extends Controller
             metadata: ['format' => 'xlsx', 'period' => $data['period']]
         );
 
-        return Excel::download(
+        $binary = Excel::raw(
             new ReportExport($data['salesChart']),
-            'laporan-kedai-karo.xlsx'
+            \Maatwebsite\Excel\Excel::XLSX
         );
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="laporan-kedai-karo.xlsx"',
+            'Cache-Control' => 'max-age=0',
+        ]);
     }
 
     // ==========================================

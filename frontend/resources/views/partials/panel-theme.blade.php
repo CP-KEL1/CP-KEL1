@@ -277,6 +277,82 @@
         border-radius: 8px;
     }
 
+    /* HARMONIZED PAGINATION (NO OVERSIZED TAILWIND SVGs) */
+    .pagination {
+        margin-top: 18px;
+    }
+
+    .pagination svg {
+        width: 16px !important;
+        height: 16px !important;
+        max-width: 16px !important;
+        max-height: 16px !important;
+    }
+
+    .kk-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+        font-size: 12.5px;
+        color: #7b6659;
+    }
+
+    .kk-pagination-info strong {
+        color: #42230f;
+    }
+
+    .kk-pagination-list {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .kk-page-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid #e2d4cc;
+        background: #ffffff;
+        color: #42230f;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    a.kk-page-btn:hover {
+        background: #fff0eb;
+        border-color: #c8b2a5;
+        color: #42230f;
+    }
+
+    .kk-page-btn.active {
+        background: #76513b;
+        border-color: #76513b;
+        color: #ffffff;
+    }
+
+    .kk-page-btn.disabled {
+        background: #f6f0ee;
+        color: #b4a297;
+        border-color: #eadfd9;
+        cursor: not-allowed;
+    }
+
+    .kk-page-ellipsis {
+        padding: 0 6px;
+        color: #9c8477;
+        font-weight: 700;
+    }
+
     /* PRESERVE THERMAL RECEIPT MONOSPACE */
     .receipt-card,
     .receipt-card *,
