@@ -37,58 +37,152 @@ class CatalogController extends Controller
 
         $categories = Category::where('status', 'Aktif')->orderBy('name')->get();
 
-        // Menu terlaris berdasarkan jumlah pesanan
-        $menuTerlarisIds = DB::table('order_items')
-            ->join('menus', 'order_items.menu_id', '=', 'menus.id')
-            ->select(
-                'menus.id',
-                DB::raw('SUM(order_items.quantity) as total_terjual')
-            )
-            ->whereIn('menus.id', $menus->pluck('id'))
-            ->groupBy('menus.id')
-            ->orderByDesc('total_terjual')
-            ->limit(6)
-            ->pluck('menus.id');
+        $menuIds = $menus->pluck('id');
 
-        $menuTerlaris = $menus
-            ->whereIn('id', $menuTerlarisIds)
-            ->sortBy(function ($menu) use ($menuTerlarisIds) {
-                return $menuTerlarisIds->search($menu->id);
-            })
+        $salesByMenuId = DB::table('order_items')
+            ->select('menu_id', DB::raw('SUM(quantity) as total_terjual'))
+            ->whereIn('menu_id', $menuIds)
+            ->groupBy('menu_id')
+            ->pluck('total_terjual', 'menu_id');
+
+        $txCountByMenuId = DB::table('order_items')
+            ->select('menu_id', DB::raw('COUNT(DISTINCT order_id) as jumlah_transaksi'))
+            ->whereIn('menu_id', $menuIds)
+            ->groupBy('menu_id')
+            ->pluck('jumlah_transaksi', 'menu_id');
+
+        $menusByCategory = $menus->groupBy('category_id');
+
+        $pickRoundRobin = function ($groups, int $limit = 6) {
+            $queues = $groups->map(fn ($items) => $items->values()->all())->values()->all();
+            $picked = collect();
+            $seen = [];
+            $round = 0;
+
+            while ($picked->count() < $limit) {
+                $addedInRound = false;
+
+                foreach ($queues as $items) {
+                    if (isset($items[$round])) {
+                        $menu = $items[$round];
+                        if (!isset($seen[$menu->id])) {
+                            $seen[$menu->id] = true;
+                            $picked->push($menu);
+                            $addedInRound = true;
+
+                            if ($picked->count() >= $limit) {
+                                break 2;
+                            }
+                        }
+                    }
+                }
+
+                if (!$addedInRound) {
+                    break;
+                }
+
+                $round++;
+            }
+
+            return $picked;
+        };
+
+        // Menu terlaris berdasarkan jumlah pesanan (global + per kategori agar Cemilan/Minuman/Makanan selalu tampil)
+        $terlarisByCat = $menusByCategory->map(function ($catMenus) use ($salesByMenuId) {
+            return $catMenus
+                ->sort(function (Menu $a, Menu $b) use ($salesByMenuId) {
+                    $salesA = (int) ($salesByMenuId[$a->id] ?? 0);
+                    $salesB = (int) ($salesByMenuId[$b->id] ?? 0);
+                    if ($salesA !== $salesB) {
+                        return $salesB <=> $salesA;
+                    }
+                    return $a->id <=> $b->id;
+                })
+                ->take(6)
+                ->values();
+        });
+
+        $hasSales = $salesByMenuId->sum() > 0;
+        $terlarisAll = $hasSales
+            ? $menus->sort(function (Menu $a, Menu $b) use ($salesByMenuId) {
+                $salesA = (int) ($salesByMenuId[$a->id] ?? 0);
+                $salesB = (int) ($salesByMenuId[$b->id] ?? 0);
+                if ($salesA !== $salesB) {
+                    return $salesB <=> $salesA;
+                }
+                return $a->id <=> $b->id;
+            })->take(6)->values()
+            : $pickRoundRobin($terlarisByCat, 6);
+
+        $terlarisAllIds = $terlarisAll->pluck('id')->all();
+        $menuTerlaris = $terlarisAll
+            ->concat($terlarisByCat->flatten(1))
+            ->unique('id')
             ->values();
 
-        if ($menuTerlaris->isEmpty()) {
-            $menuTerlaris = $menus->take(6)->values();
-        }
+        // Menu populer berdasarkan jumlah transaksi (global + per kategori)
+        $populerByCat = $menusByCategory->map(function ($catMenus) use ($txCountByMenuId) {
+            return $catMenus
+                ->sort(function (Menu $a, Menu $b) use ($txCountByMenuId) {
+                    $txA = (int) ($txCountByMenuId[$a->id] ?? 0);
+                    $txB = (int) ($txCountByMenuId[$b->id] ?? 0);
+                    if ($txA !== $txB) {
+                        return $txB <=> $txA;
+                    }
+                    $priceCmp = (float) $a->price <=> (float) $b->price;
+                    if ($priceCmp !== 0) {
+                        return $priceCmp;
+                    }
+                    return $b->id <=> $a->id;
+                })
+                ->take(6)
+                ->values();
+        });
 
-        // Menu populer berdasarkan jumlah transaksi
-        $menuPopulerIds = DB::table('order_items')
-            ->join('menus', 'order_items.menu_id', '=', 'menus.id')
-            ->select(
-                'menus.id',
-                DB::raw('COUNT(DISTINCT order_items.order_id) as jumlah_transaksi')
-            )
-            ->whereIn('menus.id', $menus->pluck('id'))
-            ->groupBy('menus.id')
-            ->orderByDesc('jumlah_transaksi')
-            ->limit(6)
-            ->pluck('menus.id');
+        $hasTransactions = $txCountByMenuId->sum() > 0;
+        $populerAll = $hasTransactions
+            ? $menus->sort(function (Menu $a, Menu $b) use ($txCountByMenuId) {
+                $txA = (int) ($txCountByMenuId[$a->id] ?? 0);
+                $txB = (int) ($txCountByMenuId[$b->id] ?? 0);
+                if ($txA !== $txB) {
+                    return $txB <=> $txA;
+                }
+                return $a->id <=> $b->id;
+            })->take(6)->values()
+            : $pickRoundRobin($populerByCat, 6);
 
-        $menuPopuler = $menus
-            ->whereIn('id', $menuPopulerIds)
-            ->sortBy(function ($menu) use ($menuPopulerIds) {
-                return $menuPopulerIds->search($menu->id);
-            })
+        $populerAllIds = $populerAll->pluck('id')->all();
+        $menuPopuler = $populerAll
+            ->concat($populerByCat->flatten(1))
+            ->unique('id')
             ->values();
 
-        if ($menuPopuler->isEmpty()) {
-            $menuPopuler = $menus->take(6)->values();
-        }
+        // Menu promo (prioritaskan penurunan harga nyata dari Owner, lengkapi Promo Hemat per kategori)
+        $isPriceDrop = fn (Menu $menu): bool =>
+            $menu->hasRecentPriceUpdate() && (float) $menu->previous_price > (float) $menu->price;
 
-        // Menu promo (prioritaskan menu dengan penurunan harga dari Owner)
-        $promoMenus = $menus->filter(function (Menu $menu) {
-            return $menu->hasRecentPriceUpdate() && (float) $menu->previous_price > (float) $menu->price;
-        })->take(6)->values();
+        $promoByCat = $menusByCategory->map(function ($catMenus) use ($isPriceDrop) {
+            $drops = $catMenus->filter($isPriceDrop)->values();
+            $featured = $catMenus
+                ->reject($isPriceDrop)
+                ->sortBy('price')
+                ->values();
+
+            return $drops->concat($featured)->take(3)->values();
+        });
+
+        $allPriceDrops = $menus->filter($isPriceDrop)->take(6)->values();
+        $promoAll = $allPriceDrops
+            ->concat($pickRoundRobin($promoByCat, 6))
+            ->unique('id')
+            ->take(6)
+            ->values();
+
+        $promoAllIds = $promoAll->pluck('id')->all();
+        $promoMenus = $promoAll
+            ->concat($promoByCat->flatten(1))
+            ->unique('id')
+            ->values();
 
         $cart = session()->get('customer_cart_' . $qrCode, []);
         $cartCount = (int) collect($cart)->sum('quantity');
@@ -101,6 +195,9 @@ class CatalogController extends Controller
             'menuTerlaris',
             'menuPopuler',
             'promoMenus',
+            'terlarisAllIds',
+            'populerAllIds',
+            'promoAllIds',
             'cartCount',
             'customerName'
         ));

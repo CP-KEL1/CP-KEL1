@@ -480,8 +480,13 @@
                 <div style="font-size:16px;font-weight:700;color:#F03737;">
                     {{ $paymentBarcode['amount_formatted'] }}
                 </div>
+                @if(($paymentBarcode['admin_fee'] ?? 0) > 0)
+                    <div style="font-size:10px;color:#7c675b;margin-top:2px;">
+                        Pesanan {{ $paymentBarcode['order_amount_formatted'] }} + Biaya QRIS {{ $paymentBarcode['admin_fee_formatted'] }}
+                    </div>
+                @endif
                 <div style="font-size:10.5px;color:#7c675b;margin-top:2px;">
-                    KEDAI KARO NEW • {{ $order->order_number }} • {{ $table->table_number }}
+                    KEDAI KARO NEW • NMID: {{ $paymentBarcode['nmid'] ?? 'ID1026507649899' }} • {{ $order->order_number }} • {{ $table->table_number }}
                 </div>
 
                 @if($paymentBarcode['method'] === 'Transfer')

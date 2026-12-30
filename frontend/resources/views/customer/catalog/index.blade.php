@@ -611,6 +611,7 @@
                     class="menu-card menu-link searchable-menu"
                     data-name="{{ strtolower($menu->name) }}"
                     data-category="{{ strtolower($menu->category->name ?? '') }}"
+                    data-in-all="{{ in_array($menu->id, $terlarisAllIds ?? [], true) ? '1' : '0' }}"
                 >
                     <span class="popular-label">Terlaris</span>
 
@@ -667,6 +668,7 @@
                     class="menu-card menu-link searchable-menu"
                     data-name="{{ strtolower($menu->name) }}"
                     data-category="{{ strtolower($menu->category->name ?? '') }}"
+                    data-in-all="{{ in_array($menu->id, $populerAllIds ?? [], true) ? '1' : '0' }}"
                 >
                     <div class="menu-photo">
                         @if($menu->image_path)
@@ -714,6 +716,9 @@
         @if(isset($promoMenus) && $promoMenus->isNotEmpty())
             <div class="menu-list">
                 @foreach($promoMenus as $menu)
+                    @php
+                        $isRealPriceDrop = $menu->hasRecentPriceUpdate() && (float) $menu->previous_price > (float) $menu->price;
+                    @endphp
                     <a
                         href="{{ route('customer.menu.detail', [
                             'qr_code' => $qrCode,
@@ -722,8 +727,9 @@
                         class="menu-card menu-link searchable-menu"
                         data-name="{{ strtolower($menu->name) }}"
                         data-category="{{ strtolower($menu->category->name ?? '') }}"
+                        data-in-all="{{ in_array($menu->id, $promoAllIds ?? [], true) ? '1' : '0' }}"
                     >
-                        <span class="popular-label promo-label">Turun Harga</span>
+                        <span class="popular-label promo-label">{{ $isRealPriceDrop ? 'Turun Harga' : 'Promo Hemat' }}</span>
 
                         <div class="menu-photo">
                             @if($menu->image_path)
@@ -743,12 +749,15 @@
                         </div>
 
                         <div class="menu-price" data-menu-price-id="{{ $menu->id }}">
-                            <span class="kk-cust-old-price">Rp {{ number_format($menu->previous_price, 0, ',', '.') }}</span>
+                            @if($isRealPriceDrop)
+                                <span class="kk-cust-old-price">Rp {{ number_format($menu->previous_price, 0, ',', '.') }}</span>
+                            @endif
                             Rp. {{ number_format($menu->price, 0, ',', '.') }}
                         </div>
                     </a>
                 @endforeach
             </div>
+            <div class="no-result">Menu tidak ditemukan.</div>
         @else
             <div class="promo-placeholder">
                 Promo menarik KEDAI KARO akan segera hadir.
@@ -933,9 +942,13 @@
             const matchesName = name.includes(keyword);
             const matchesCategory = !selectedCategory ||
                 category.includes(selectedCategory);
+            const matchesAllScope = !card.hasAttribute('data-in-all') ||
+                selectedCategory !== '' ||
+                keyword !== '' ||
+                card.dataset.inAll === '1';
 
             card.style.display =
-                matchesName && matchesCategory ? '' : 'none';
+                matchesName && matchesCategory && matchesAllScope ? '' : 'none';
         });
 
         document.querySelectorAll('.section').forEach(section => {
@@ -967,6 +980,9 @@
 
         applyMenuFilter();
     }
+
+    // Terapkan filter awal agar tab "Semua" menampilkan maksimal 6 kartu per bagian horizontal
+    applyMenuFilter();
 </script>
 
 </body>
